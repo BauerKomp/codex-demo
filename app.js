@@ -19,13 +19,29 @@ const browserFrame = document.getElementById("browser-frame");
 
 const themeSelect = document.getElementById("theme-select");
 const fontSizeInput = document.getElementById("font-size");
+const wallpaperInput = document.getElementById("wallpaper-url");
+const saveWallpaperBtn = document.getElementById("save-wallpaper");
+const resetWallpaperBtn = document.getElementById("reset-wallpaper");
 
 const gameArea = document.getElementById("game-area");
 const gameButtons = document.querySelectorAll("[data-game]");
 
+const dockButtons = document.querySelectorAll("[data-app-launch]");
+const appWindows = [...document.querySelectorAll("[data-app-window]")].reduce((map, windowElement) => {
+  map[windowElement.dataset.appWindow] = windowElement;
+  return map;
+}, {});
+
 const storageKey = "browserOS.files";
+const defaultWallpaper =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='60%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23g)'/%3E%3Ccircle cx='1320' cy='180' r='180' fill='%23ffffff22'/%3E%3Ccircle cx='310' cy='720' r='220' fill='%23ffffff1a'/%3E%3C/svg%3E";
 let selectedFile = null;
 let files = JSON.parse(localStorage.getItem(storageKey) || "{}");
+
+const wmState = {
+  zIndex: 20,
+  openApps: new Set(),
+};
 
 const state = {
   guessTarget: Math.floor(Math.random() * 100) + 1,
@@ -37,15 +53,78 @@ const state = {
 setTimeout(() => {
   bootScreen.classList.add("hidden");
   desktop.classList.remove("hidden");
+  initDesktop();
+}, 900);
+
+setClock();
+setInterval(setClock, 1000);
+
+function initDesktop() {
   printLine("Willkommen in BrowserOS. Tippe 'help' für Befehle.");
   renderFiles();
   initSettings();
+  initWindowManager();
   loadGame("guess");
-}, 900);
+  openApp("terminal");
+}
 
-setInterval(() => {
+function setClock() {
   clock.textContent = new Date().toLocaleTimeString("de-DE");
-}, 1000);
+}
+
+function initWindowManager() {
+  dockButtons.forEach((button) => {
+    button.addEventListener("click", () => openApp(button.dataset.appLaunch));
+  });
+
+  Object.values(appWindows).forEach((windowElement) => {
+    windowElement.addEventListener("mousedown", () => focusWindow(windowElement));
+
+    windowElement.querySelector('[data-window-action="close"]').addEventListener("click", () => {
+      closeApp(windowElement.dataset.appWindow);
+    });
+
+    windowElement.querySelector('[data-window-action="minimize"]').addEventListener("click", () => {
+      minimizeApp(windowElement.dataset.appWindow);
+    });
+  });
+}
+
+function openApp(appId) {
+  const windowElement = appWindows[appId];
+  if (!windowElement) return;
+  windowElement.classList.remove("hidden-window", "minimized");
+  wmState.openApps.add(appId);
+  markDockState();
+  focusWindow(windowElement);
+}
+
+function closeApp(appId) {
+  const windowElement = appWindows[appId];
+  if (!windowElement) return;
+  windowElement.classList.add("hidden-window");
+  windowElement.classList.remove("minimized");
+  wmState.openApps.delete(appId);
+  markDockState();
+}
+
+function minimizeApp(appId) {
+  const windowElement = appWindows[appId];
+  if (!windowElement || !wmState.openApps.has(appId)) return;
+  windowElement.classList.add("minimized");
+}
+
+function focusWindow(windowElement) {
+  if (!windowElement || windowElement.classList.contains("hidden-window")) return;
+  wmState.zIndex += 1;
+  windowElement.style.zIndex = wmState.zIndex;
+}
+
+function markDockState() {
+  dockButtons.forEach((button) => {
+    button.classList.toggle("active", wmState.openApps.has(button.dataset.appLaunch));
+  });
+}
 
 function printLine(text, isError = false) {
   const line = document.createElement("div");
@@ -113,6 +192,7 @@ function handleCommand(input) {
     }
     case "open": {
       const url = normalizeUrl(args[0]);
+      openApp("browser");
       browserFrame.src = url;
       browserUrl.value = url;
       printLine(`Öffne ${url}`);
@@ -124,6 +204,7 @@ function handleCommand(input) {
         return printLine("Ungültiges Theme.", true);
       }
       applyTheme(theme);
+      themeSelect.value = theme;
       printLine(`Theme gesetzt: ${theme}`);
       break;
     }
@@ -201,10 +282,13 @@ function normalizeUrl(url) {
 function initSettings() {
   const savedTheme = localStorage.getItem("browserOS.theme") || "dark";
   const savedFont = localStorage.getItem("browserOS.font") || "16";
+  const savedWallpaper = localStorage.getItem("browserOS.wallpaper") || defaultWallpaper;
   themeSelect.value = savedTheme;
   fontSizeInput.value = savedFont;
+  wallpaperInput.value = savedWallpaper;
   applyTheme(savedTheme);
   applyFont(savedFont);
+  applyWallpaper(savedWallpaper);
 }
 
 themeSelect.addEventListener("change", () => {
@@ -213,6 +297,17 @@ themeSelect.addEventListener("change", () => {
 
 fontSizeInput.addEventListener("input", () => {
   applyFont(fontSizeInput.value);
+});
+
+saveWallpaperBtn.addEventListener("click", () => {
+  const wallpaperUrl = wallpaperInput.value.trim();
+  if (!wallpaperUrl) return;
+  applyWallpaper(wallpaperUrl);
+});
+
+resetWallpaperBtn.addEventListener("click", () => {
+  wallpaperInput.value = defaultWallpaper;
+  applyWallpaper(defaultWallpaper);
 });
 
 function applyTheme(theme) {
@@ -224,6 +319,11 @@ function applyTheme(theme) {
 function applyFont(size) {
   document.documentElement.style.setProperty("--font-size", `${size}px`);
   localStorage.setItem("browserOS.font", size);
+}
+
+function applyWallpaper(wallpaperUrl) {
+  desktop.style.setProperty("--wallpaper-image", `url(\"${wallpaperUrl}\")`);
+  localStorage.setItem("browserOS.wallpaper", wallpaperUrl);
 }
 
 gameButtons.forEach((button) => {

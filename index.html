@@ -14,13 +14,27 @@
 
     <div id="desktop" class="hidden">
       <header id="top-bar">
-        <span>BrowserOS</span>
+        <span>BrowserOS Desktop</span>
         <span id="clock"></span>
       </header>
 
+      <aside id="dock" aria-label="App Dock">
+        <button class="dock-icon" data-app-launch="terminal" title="Terminal">⌨️</button>
+        <button class="dock-icon" data-app-launch="files" title="Dateien">📁</button>
+        <button class="dock-icon" data-app-launch="browser" title="Browser">🌐</button>
+        <button class="dock-icon" data-app-launch="games" title="Spiele">🎮</button>
+        <button class="dock-icon" data-app-launch="settings" title="Einstellungen">⚙️</button>
+      </aside>
+
       <main id="workspace">
-        <section class="window" id="terminal-window">
-          <h2>Terminal</h2>
+        <section class="window hidden-window" data-app-window="terminal" style="top: 76px; left: 110px; width: 470px">
+          <header class="window-header">
+            <h2>Terminal</h2>
+            <div class="window-actions">
+              <button data-window-action="minimize">—</button>
+              <button data-window-action="close">✕</button>
+            </div>
+          </header>
           <div id="terminal-output" aria-live="polite"></div>
           <form id="terminal-form">
             <label for="terminal-input">$</label>
@@ -28,8 +42,14 @@
           </form>
         </section>
 
-        <section class="window" id="file-window">
-          <h2>Dateisystem</h2>
+        <section class="window hidden-window" data-app-window="files" style="top: 120px; left: 600px; width: 430px">
+          <header class="window-header">
+            <h2>Dateisystem</h2>
+            <div class="window-actions">
+              <button data-window-action="minimize">—</button>
+              <button data-window-action="close">✕</button>
+            </div>
+          </header>
           <div class="row">
             <input id="file-name" placeholder="Dateiname" />
             <button id="create-file">Erstellen</button>
@@ -44,8 +64,14 @@
           <ul id="file-list"></ul>
         </section>
 
-        <section class="window" id="browser-window">
-          <h2>Internetbrowser</h2>
+        <section class="window hidden-window" data-app-window="browser" style="top: 92px; left: 290px; width: 700px">
+          <header class="window-header">
+            <h2>Internetbrowser</h2>
+            <div class="window-actions">
+              <button data-window-action="minimize">—</button>
+              <button data-window-action="close">✕</button>
+            </div>
+          </header>
           <form id="browser-form" class="row">
             <input id="browser-url" placeholder="https://example.com" />
             <button type="submit">Öffnen</button>
@@ -53,8 +79,30 @@
           <iframe id="browser-frame" title="BrowserOS Browser" src="https://example.com"></iframe>
         </section>
 
-        <section class="window" id="settings-window">
-          <h2>Einstellungen</h2>
+        <section class="window hidden-window" data-app-window="games" style="top: 160px; left: 220px; width: 500px">
+          <header class="window-header">
+            <h2>Spiele</h2>
+            <div class="window-actions">
+              <button data-window-action="minimize">—</button>
+              <button data-window-action="close">✕</button>
+            </div>
+          </header>
+          <div class="tabs">
+            <button data-game="guess">Zahlenraten</button>
+            <button data-game="rps">Schere Stein Papier</button>
+            <button data-game="memory">Memory</button>
+          </div>
+          <div id="game-area"></div>
+        </section>
+
+        <section class="window hidden-window" data-app-window="settings" style="top: 136px; left: 760px; width: 380px">
+          <header class="window-header">
+            <h2>Einstellungen</h2>
+            <div class="window-actions">
+              <button data-window-action="minimize">—</button>
+              <button data-window-action="close">✕</button>
+            </div>
+          </header>
           <div class="row">
             <label for="theme-select">Theme:</label>
             <select id="theme-select">
@@ -67,16 +115,14 @@
             <label for="font-size">Schriftgröße:</label>
             <input id="font-size" type="range" min="14" max="22" value="16" />
           </div>
-        </section>
-
-        <section class="window" id="games-window">
-          <h2>Spiele</h2>
-          <div class="tabs">
-            <button data-game="guess">Zahlenraten</button>
-            <button data-game="rps">Schere Stein Papier</button>
-            <button data-game="memory">Memory</button>
+          <div class="row">
+            <label for="wallpaper-url">Hintergrundbild:</label>
+            <input id="wallpaper-url" placeholder="https://..." />
           </div>
-          <div id="game-area"></div>
+          <div class="row">
+            <button id="save-wallpaper">Speichern</button>
+            <button id="reset-wallpaper">Standard</button>
+          </div>
         </section>
       </main>
     </div>
