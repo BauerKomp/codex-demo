@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BrowserOS</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="boot-screen">
+      <h1>BrowserOS</h1>
+      <p>Starte System ...</p>
+    </div>
+
+    <div id="desktop" class="hidden">
+      <header id="top-bar">
+        <span>BrowserOS</span>
+        <span id="clock"></span>
+      </header>
+
+      <main id="workspace">
+        <section class="window" id="terminal-window">
+          <h2>Terminal</h2>
+          <div id="terminal-output" aria-live="polite"></div>
+          <form id="terminal-form">
+            <label for="terminal-input">$</label>
+            <input id="terminal-input" autocomplete="off" placeholder="help" />
+          </form>
+        </section>
+
+        <section class="window" id="file-window">
+          <h2>Dateisystem</h2>
+          <div class="row">
+            <input id="file-name" placeholder="Dateiname" />
+            <button id="create-file">Erstellen</button>
+          </div>
+          <div class="row">
+            <textarea id="file-content" placeholder="Inhalt bearbeiten"></textarea>
+          </div>
+          <div class="row">
+            <button id="save-file">Speichern</button>
+            <button id="delete-file">Löschen</button>
+          </div>
+          <ul id="file-list"></ul>
+        </section>
+
+        <section class="window" id="browser-window">
+          <h2>Internetbrowser</h2>
+          <form id="browser-form" class="row">
+            <input id="browser-url" placeholder="https://example.com" />
+            <button type="submit">Öffnen</button>
+          </form>
+          <iframe id="browser-frame" title="BrowserOS Browser" src="https://example.com"></iframe>
+        </section>
+
+        <section class="window" id="settings-window">
+          <h2>Einstellungen</h2>
+          <div class="row">
+            <label for="theme-select">Theme:</label>
+            <select id="theme-select">
+              <option value="dark">Dunkel</option>
+              <option value="light">Hell</option>
+              <option value="matrix">Matrix</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="font-size">Schriftgröße:</label>
+            <input id="font-size" type="range" min="14" max="22" value="16" />
+          </div>
+        </section>
+
+        <section class="window" id="games-window">
+          <h2>Spiele</h2>
+          <div class="tabs">
+            <button data-game="guess">Zahlenraten</button>
+            <button data-game="rps">Schere Stein Papier</button>
+            <button data-game="memory">Memory</button>
+          </div>
+          <div id="game-area"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
