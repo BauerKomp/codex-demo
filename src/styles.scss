@@ -1,0 +1,37 @@
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #e2e8f0;
+  --accent: #38bdf8;
+  --danger: #f87171;
+  --font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: var(--font-size);
+  background: var(--bg);
+  color: var(--text);
+}
+
+body.light {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+}
+
+body.matrix {
+  --bg: #020f02;
+  --surface: #052005;
+  --text: #86efac;
+  --accent: #22c55e;
+}
+
+.window-card {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 0.9rem;
+  min-height: 220px;
+  box-shadow: 0 0 0 1px #334155;
+}
