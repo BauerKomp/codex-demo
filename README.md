@@ -1,16 +1,32 @@
-# BrowserOS Demo
+# BrowserOS Angular (Angular 20)
 
-Ein kleines Betriebssystem-ähnliches Frontend, das komplett im Browser läuft.
+Dieses Repo wurde auf eine **Angular-20-Standalone-Architektur** migriert.
 
-## Features
-- Terminal mit Befehlen (`help`, `ls`, `cat`, `touch`, `rm`, `open`, `theme` ...)
-- Dateisystem auf Basis von `localStorage`
-- Integrierter Browser (iframe)
-- Einstellungen (Theme + Schriftgröße)
-- 3 Spiele: Zahlenraten, Schere/Stein/Papier, Memory
+## Projektstruktur
 
-## Start
+- `src/app/core/` – zentrale Services/Modelle (Window-Manager, Desktop-State)
+- `src/app/apps/` – Apps (`settings`, `memory`, `tic-tac-toe`, `tower-defense`, `shell`, `file-browser`, `browser`)
+- `src/app/shared/` – wiederverwendbare UI-Bausteine (Window-Container, Taskbar-Widget, Dialog-/Kontextmenü-Shell)
+
+Die alten Vanilla-Dateien wurden als Legacy-Artefakte abgelegt:
+
+- `legacy/index.legacy.html`
+- `legacy/app.legacy.js`
+- `legacy/styles.legacy.css`
+
+## Entwicklung
+
 ```bash
-python3 -m http.server 8000
+npm install
+npm run start
 ```
-Dann im Browser öffnen: `http://localhost:8000`
+
+Standardmäßig läuft die App unter `http://localhost:4200`.
+
+## Production Build
+
+```bash
+npm run build
+```
+
+Build-Output: `dist/browseros-angular`
